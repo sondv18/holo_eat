@@ -84,7 +84,17 @@ function Items() {
   const cats = useQuery({ queryKey: ['menu-categories'], queryFn: () => api.get<CategoryDto[]>('/menu/categories') });
   const q = useQuery({ queryKey: ['menu-items'], queryFn: () => api.get<MenuItemDto[]>('/menu/items') });
   const [f, setF] = useState<ItemForm | null>(null);
-  const catName = (id: string) => cats.data?.find((c) => c.id === id)?.name ?? '';
+  // Gom món theo nhóm, giữ thứ tự nhóm; món thuộc nhóm đã xóa dồn vào "Khác".
+  const groups: { id: string; name: string; items: MenuItemDto[] }[] = [];
+  if (q.data && cats.data) {
+    for (const c of cats.data) {
+      const items = q.data.filter((it) => it.categoryId === c.id);
+      if (items.length) groups.push({ id: c.id, name: c.name, items });
+    }
+    const known = new Set(cats.data.map((c) => c.id));
+    const orphan = q.data.filter((it) => !known.has(it.categoryId));
+    if (orphan.length) groups.push({ id: '__other', name: t('Khác'), items: orphan });
+  }
   const refresh = () => void qc.invalidateQueries({ queryKey: ['menu-items'] });
   const save = useMutation({
     mutationFn: (x: ItemForm) => (x.id ? api.put(`/menu/items/${x.id}`, x) : api.post('/menu/items', x)),
@@ -105,21 +115,29 @@ function Items() {
   return (
     <Card title={t('Món ăn')} actions={<Button size="sm" disabled={!firstCat} onClick={openNew}><Plus size={16} /> {t('Thêm món')}</Button>}>
       {!q.data || !cats.data ? <Loading /> : !firstCat ? <Empty title={t('Hãy tạo nhóm món trước')} /> : q.data.length === 0 ? <Empty title={t('Chưa có món')} /> : (
-        <div className="overflow-hidden rounded-lg border border-slate-200">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left text-slate-500"><tr><th className="px-3 py-2 font-medium">{t('Món')}</th><th className="px-3 py-2 font-medium">{t('Nhóm')}</th><th className="px-3 py-2 text-right font-medium">{t('Giá')}</th><th className="px-3 py-2 font-medium">{t('Còn hàng')}</th><th className="px-3 py-2" /></tr></thead>
-            <tbody>
-              {q.data.map((it) => (
-                <tr key={it.id} className="border-t border-slate-100">
-                  <td className="px-3 py-2 font-medium">{it.name} {it.noCook && <Badge color="blue">{t('Không chế biến')}</Badge>} {!it.active && <Badge color="slate">{t('Ẩn')}</Badge>}</td>
-                  <td className="px-3 py-2 text-slate-600">{catName(it.categoryId)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{fmtVnd(it.price)}</td>
-                  <td className="px-3 py-2"><Switch checked={it.available} onChange={(v) => avail.mutate({ id: it.id, available: v })} /></td>
-                  <td className="px-3 py-2 text-right"><Button size="xs" variant="outline" onClick={() => setF({ ...it, options: it.options.map((o) => ({ groupName: o.groupName, name: o.name, priceDelta: o.priceDelta, sort: o.sort })) })}>{t('Sửa')}</Button></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="space-y-5">
+          {groups.map((g) => (
+            <div key={g.id}>
+              <h3 className="mb-2 flex items-baseline gap-2 font-semibold text-slate-700">
+                {g.name} <span className="text-xs font-normal text-slate-400">{g.items.length} {t('món')}</span>
+              </h3>
+              <div className="overflow-hidden rounded-lg border border-slate-200">
+                <table className="w-full text-sm">
+                  <thead className="bg-slate-50 text-left text-slate-500"><tr><th className="px-3 py-2 font-medium">{t('Món')}</th><th className="px-3 py-2 text-right font-medium">{t('Giá')}</th><th className="px-3 py-2 font-medium">{t('Còn hàng')}</th><th className="px-3 py-2" /></tr></thead>
+                  <tbody>
+                    {g.items.map((it) => (
+                      <tr key={it.id} className="border-t border-slate-100">
+                        <td className="px-3 py-2 font-medium">{it.name} {it.noCook && <Badge color="blue">{t('Không chế biến')}</Badge>} {!it.active && <Badge color="slate">{t('Ẩn')}</Badge>}</td>
+                        <td className="px-3 py-2 text-right tabular-nums">{fmtVnd(it.price)}</td>
+                        <td className="px-3 py-2"><Switch checked={it.available} onChange={(v) => avail.mutate({ id: it.id, available: v })} /></td>
+                        <td className="px-3 py-2 text-right"><Button size="xs" variant="outline" onClick={() => setF({ ...it, options: it.options.map((o) => ({ groupName: o.groupName, name: o.name, priceDelta: o.priceDelta, sort: o.sort })) })}>{t('Sửa')}</Button></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ))}
         </div>
       )}
       {f && (

@@ -8,7 +8,7 @@ import { api, errMsg } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
 import { fmtVnd } from '../lib/format.ts';
 import { toast, useApp } from '../lib/store.ts';
-import { Button, Empty, Field, Input, Loading, Modal, PageHeader } from '../components/ui.tsx';
+import { Button, Empty, Field, Input, Loading, Modal, PageHeader, Tabs } from '../components/ui.tsx';
 
 const STATUS: Record<TableStatus, { label: string; box: string; dot: string }> = {
   free: { label: 'Trống', box: 'border-emerald-300 bg-emerald-50 hover:border-emerald-400', dot: 'bg-emerald-500' },
@@ -25,6 +25,7 @@ export default function TableMap() {
   const q = useQuery({ queryKey: ['map'], queryFn: () => api.get<TableMapDto>('/map'), refetchInterval: 20_000 });
   const [opening, setOpening] = useState<MapTableDto | null>(null);
   const [guests, setGuests] = useState(2);
+  const [area, setArea] = useState('all');
 
   const open = useMutation({
     mutationFn: (tableId: string) => api.post<OrderDto>('/sessions', { tableId, guests }),
@@ -59,7 +60,15 @@ export default function TableMap() {
       ) : q.data.areas.length === 0 ? (
         <Empty title={t('Chưa có khu vực/bàn')}>{t('Vào Khu vực & bàn để khai báo.')}</Empty>
       ) : (
-        q.data.areas.map((a) => (
+        <>
+        {q.data.areas.length > 1 && (
+          <Tabs
+            value={q.data.areas.some((a) => a.id === area) ? area : 'all'}
+            onChange={setArea}
+            items={[{ id: 'all', label: t('Tất cả') }, ...q.data.areas.map((a) => ({ id: a.id, label: a.name }))]}
+          />
+        )}
+        {q.data.areas.filter((a) => area === 'all' || a.id === area).map((a) => (
           <div key={a.id}>
             <h3 className="mb-2 font-semibold text-slate-700">{a.name}</h3>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
@@ -90,7 +99,8 @@ export default function TableMap() {
               })}
             </div>
           </div>
-        ))
+        ))}
+        </>
       )}
       {opening && (
         <Modal open onClose={() => setOpening(null)} title={t('Mở bàn {name}', { name: opening.name })}
