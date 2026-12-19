@@ -83,6 +83,7 @@ export default function Payment() {
       </Card>
       <Card title={t('Thanh toán')}>
         <div className="space-y-3">
+          <div className="space-y-3" data-tour="pay-total">
           <div className="flex items-center justify-between text-sm">
             <span>{t('Tiền món')}</span>
             <span className="tabular-nums">{fmtVnd(subtotal)}</span>
@@ -97,7 +98,8 @@ export default function Payment() {
             <span>{t('Tổng thanh toán')}</span>
             <span className="tabular-nums text-brand-700">{fmtVnd(total)}</span>
           </div>
-          <div className="space-y-2">
+          </div>
+          <div className="space-y-2" data-tour="pay-methods">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-slate-700">{t('Hình thức thu')}</span>
               <div className="flex gap-2">
@@ -126,7 +128,7 @@ export default function Payment() {
             </div>
           )}
           {paid < total && <Badge color="amber">{t('Còn thiếu {v}', { v: fmtVnd(total - paid) })}</Badge>}
-          <Button className="w-full" onClick={() => pay.mutate()} loading={pay.isPending} disabled={subtotal <= 0 || paid < total}>
+          <Button className="w-full" data-tour="pay-confirm" onClick={() => pay.mutate()} loading={pay.isPending} disabled={subtotal <= 0 || paid < total}>
             {t('Xác nhận thu {v}', { v: fmtVnd(total) })}
           </Button>
         </div>

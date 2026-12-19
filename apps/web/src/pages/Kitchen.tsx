@@ -40,7 +40,9 @@ export default function Kitchen() {
         title={t('Màn hình bếp')}
         subtitle={d ? t('Tổng món còn phải làm: {n}', { n: d.totalPending }) : ''}
       />
-      <Tabs value={view} onChange={setView} items={[{ id: 'dish', label: t('Theo món') }, { id: 'table', label: t('Theo bàn') }]} />
+      <div data-tour="kitchen-views">
+        <Tabs value={view} onChange={setView} items={[{ id: 'dish', label: t('Theo món') }, { id: 'table', label: t('Theo bàn') }]} />
+      </div>
       {!d ? (
         <Loading />
       ) : d.totalPending === 0 ? (

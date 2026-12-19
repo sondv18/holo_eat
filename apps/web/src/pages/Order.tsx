@@ -100,16 +100,16 @@ export default function Order() {
         back={<Button variant="ghost" size="sm" onClick={() => nav('/map')}>← {t('Sơ đồ bàn')}</Button>}
         actions={
           <>
-            {can('table.manage') && !closed && <Button size="sm" variant="outline" onClick={() => setMoveKind('move')}><ArrowLeftRight size={16} /> {t('Chuyển bàn')}</Button>}
+            {can('table.manage') && !closed && <Button size="sm" variant="outline" onClick={() => setMoveKind('move')} data-tour="order-move"><ArrowLeftRight size={16} /> {t('Chuyển bàn')}</Button>}
             {can('table.manage') && !closed && <Button size="sm" variant="outline" onClick={() => setMoveKind('merge')}><Copy size={16} /> {t('Ghép bàn')}</Button>}
-            {can('payment.process') && !closed && <Button size="sm" onClick={() => nav(`/pay/${sessionId}`)} disabled={o.subtotal <= 0}><CreditCard size={16} /> {t('Thanh toán')}</Button>}
+            {can('payment.process') && !closed && <Button size="sm" onClick={() => nav(`/pay/${sessionId}`)} disabled={o.subtotal <= 0} data-tour="order-pay"><CreditCard size={16} /> {t('Thanh toán')}</Button>}
           </>
         }
       />
       {closed && <div className="rounded-lg bg-slate-100 p-3 text-sm text-slate-600">{t('Phiên đã thanh toán và đóng.')}</div>}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         {/* Chọn món */}
-        <div className="space-y-3">
+        <div className="space-y-3" data-tour="order-menu">
           <div className="flex flex-wrap gap-2">
             <button onClick={() => setCat('')} className={`rounded-full px-3 py-1 text-sm ${!cat ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700'}`}>{t('Tất cả')}</button>
             {cats.data.filter((c) => c.active).map((c) => (
@@ -130,7 +130,7 @@ export default function Order() {
         </div>
 
         {/* Đơn hiện tại + giỏ gửi bếp */}
-        <div className="space-y-4">
+        <div className="space-y-4" data-tour="order-items">
           {draft.length > 0 && (
             <div className="rounded-xl border border-brand-200 bg-brand-50/50 p-3">
               <div className="mb-2 font-semibold text-slate-700">{t('Đợt mới (chưa gửi)')}</div>

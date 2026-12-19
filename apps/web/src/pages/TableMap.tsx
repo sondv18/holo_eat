@@ -60,7 +60,7 @@ export default function TableMap() {
       ) : q.data.areas.length === 0 ? (
         <Empty title={t('Chưa có khu vực/bàn')}>{t('Vào Khu vực & bàn để khai báo.')}</Empty>
       ) : (
-        <>
+        <div className="space-y-5" data-tour="map-tables">
         {q.data.areas.length > 1 && (
           <Tabs
             value={q.data.areas.some((a) => a.id === area) ? area : 'all'}
@@ -100,7 +100,7 @@ export default function TableMap() {
             </div>
           </div>
         ))}
-        </>
+        </div>
       )}
       {opening && (
         <Modal open onClose={() => setOpening(null)} title={t('Mở bàn {name}', { name: opening.name })}
@@ -114,7 +114,7 @@ export default function TableMap() {
 
 function Legend() {
   return (
-    <span className="flex flex-wrap gap-3 text-xs">
+    <span className="flex flex-wrap gap-3 text-xs" data-tour="map-legend">
       {(Object.keys(STATUS) as TableStatus[]).map((k) => (
         <span key={k} className="flex items-center gap-1">
           <span className={`h-2.5 w-2.5 rounded-full ${STATUS[k].dot}`} /> {t(STATUS[k].label)}

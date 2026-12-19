@@ -15,7 +15,9 @@ export default function Menu() {
   return (
     <div>
       <PageHeader title={t('Thực đơn')} />
-      <Tabs value={tab} onChange={setTab} items={[{ id: 'items', label: t('Món ăn') }, { id: 'categories', label: t('Nhóm món') }]} />
+      <div data-tour="menu-tabs">
+        <Tabs value={tab} onChange={setTab} items={[{ id: 'items', label: t('Món ăn') }, { id: 'categories', label: t('Nhóm món') }]} />
+      </div>
       {tab === 'items' ? <Items /> : <Categories />}
     </div>
   );
@@ -113,7 +115,7 @@ function Items() {
   const firstCat = cats.data?.[0]?.id ?? '';
   const openNew = () => setF({ id: null, categoryId: firstCat, name: '', unit: '', price: 0, station: 'bep', noCook: false, available: true, prepMinutes: 0, note: '', sort: 0, active: true, options: [] });
   return (
-    <Card title={t('Món ăn')} actions={<Button size="sm" disabled={!firstCat} onClick={openNew}><Plus size={16} /> {t('Thêm món')}</Button>}>
+    <Card title={t('Món ăn')} actions={<Button size="sm" disabled={!firstCat} onClick={openNew} data-tour="menu-add"><Plus size={16} /> {t('Thêm món')}</Button>}>
       {!q.data || !cats.data ? <Loading /> : !firstCat ? <Empty title={t('Hãy tạo nhóm món trước')} /> : q.data.length === 0 ? <Empty title={t('Chưa có món')} /> : (
         <div className="space-y-5">
           {groups.map((g) => (

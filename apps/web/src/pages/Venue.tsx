@@ -14,7 +14,9 @@ export default function Venue() {
   return (
     <div>
       <PageHeader title={t('Khu vực & bàn')} />
-      <Tabs value={tab} onChange={setTab} items={[{ id: 'areas', label: t('Khu vực') }, { id: 'tables', label: t('Bàn') }]} />
+      <div data-tour="venue-tabs">
+        <Tabs value={tab} onChange={setTab} items={[{ id: 'areas', label: t('Khu vực') }, { id: 'tables', label: t('Bàn') }]} />
+      </div>
       {tab === 'areas' ? <Areas /> : <Tables />}
     </div>
   );
@@ -37,7 +39,7 @@ function Areas() {
     onError: (e) => toast(errMsg(e), 'error'),
   });
   return (
-    <Card title={t('Danh sách khu vực')} actions={<Button size="sm" onClick={() => setF({ id: null, name: '', sort: 0, active: true })}><Plus size={16} /> {t('Thêm khu vực')}</Button>}>
+    <Card title={t('Danh sách khu vực')} actions={<Button size="sm" onClick={() => setF({ id: null, name: '', sort: 0, active: true })} data-tour="venue-add"><Plus size={16} /> {t('Thêm khu vực')}</Button>}>
       {!q.data ? <Loading /> : q.data.length === 0 ? <Empty title={t('Chưa có khu vực')} /> : (
         <div className="divide-y divide-slate-100">
           {q.data.map((a) => (
@@ -91,7 +93,7 @@ function Tables() {
   });
   const firstArea = areas.data?.[0]?.id ?? '';
   return (
-    <Card title={t('Danh sách bàn')} actions={<Button size="sm" disabled={!firstArea} onClick={() => setF({ id: null, areaId: firstArea, name: '', capacity: 4, sort: 0, active: true })}><Plus size={16} /> {t('Thêm bàn')}</Button>}>
+    <Card title={t('Danh sách bàn')} actions={<Button size="sm" disabled={!firstArea} data-tour="venue-add" onClick={() => setF({ id: null, areaId: firstArea, name: '', capacity: 4, sort: 0, active: true })}><Plus size={16} /> {t('Thêm bàn')}</Button>}>
       {!q.data || !areas.data ? <Loading /> : !firstArea ? <Empty title={t('Hãy tạo khu vực trước')} /> : q.data.length === 0 ? <Empty title={t('Chưa có bàn')} /> : (
         <div className="overflow-hidden rounded-lg border border-slate-200">
           <table className="w-full text-sm">

@@ -699,4 +699,7 @@ export const EN: Record<string, string> = {
   'Dọn bàn': 'Busser',
   'Quầy bar': 'Bar',
   'Bếp lạnh': 'Cold kitchen',
+
+  // Module Hướng dẫn (bản dịch nội dung tour ở apps/web/src/onboarding/i18n.en.ts)
+  'Hướng dẫn': 'Guide',
 };

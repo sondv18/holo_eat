@@ -22,7 +22,9 @@ export default function Serving() {
   const station = (s: string) => t(STATION_LABELS[s] ?? s);
   return (
     <div>
-      <PageHeader title={t('Ra đồ')} subtitle={q.data ? t('{n} món sẵn sàng mang ra', { n: q.data.reduce((s, x) => s + x.readyQty, 0) }) : ''} />
+      <div data-tour="serving-head">
+        <PageHeader title={t('Ra đồ')} subtitle={q.data ? t('{n} món sẵn sàng mang ra', { n: q.data.reduce((s, x) => s + x.readyQty, 0) }) : ''} />
+      </div>
       {!q.data ? (
         <Loading />
       ) : q.data.length === 0 ? (
