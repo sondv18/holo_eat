@@ -188,7 +188,7 @@ export class TourEngine {
       const r = routeAt(tour, steps, i);
       if (s.optional && s.target && r === route && !findTarget(s.target)) this.excluded[seg]!.add(i);
       // Bước ở màn chi tiết chưa mở (route kết thúc '/'): chưa tính, nút ghi đúng "Tiếp: <màn kế> →" / "Xong" (HOLO Eat)
-      else if (r && r !== route && r.endsWith('/') && !routeMatches(r, path)) this.excluded[seg]!.add(i);
+      else if (r && r.length > 1 && r !== route && r.endsWith('/') && !routeMatches(r, path)) this.excluded[seg]!.add(i);
     });
   }
 
@@ -219,9 +219,9 @@ export class TourEngine {
         // khớp theo tiền tố nên '/rentals' cũng khớp '/rentals/new' (holo_carrental: màn Tạo đơn thuê đứng trước).
         const path = this.deps.getPath();
         const elsewhere = entering && plan.segments.length > 1 && segmentForRoute(plan.segments, path) !== at.seg;
-        // Màn chi tiết (đường dẫn kết thúc bằng '/', vd. '/order/' của một bàn): không tự mở được vì cần một bản ghi cụ thể.
-        // Người dùng chưa mở bản ghi (bấm "Tiếp" thay vì bấm vào bàn) thì bỏ qua bước, không chuyển trang (HOLO Eat).
-        if (route && route.endsWith('/') && !routeMatches(route, path)) {
+        // Màn chi tiết (đường dẫn kết thúc bằng '/', trừ '/' gốc; vd. '/order/' của một bàn): không tự mở được vì cần một bản ghi cụ thể.
+        // Người dùng chưa mở bản ghi (bấm "Tiếp" thay vì bấm vào bản ghi) thì bỏ qua bước, không chuyển trang (holo_eat).
+        if (route && route.length > 1 && route.endsWith('/') && !routeMatches(route, path)) {
           this.excluded[at.seg]!.add(at.step);
           cur = dir > 0 ? nextPos(this.lens(), at) : prevPos(this.lens(), at);
           continue;
@@ -281,7 +281,7 @@ export class TourEngine {
     const here = this.deps.getPath();
     this.steps[at.seg]!.forEach((_, i) => {
       const r = routeAt(tour, this.steps[at.seg]!, i);
-      if (i > at.step && r?.endsWith('/') && routeMatches(r, here)) this.excluded[at.seg]!.delete(i);
+      if (i > at.step && r && r.length > 1 && r.endsWith('/') && routeMatches(r, here)) this.excluded[at.seg]!.delete(i);
     });
     if (!again) this.shownTours.add(tour.id);
     const lens = this.lens();
