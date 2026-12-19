@@ -59,7 +59,7 @@ export const EN: Record<string, string> = {
   'Đổi mật khẩu': 'Change password',
   'Đã tạo tài khoản chủ. Hãy đăng nhập.': 'Owner account created. Please sign in.',
   'Thiết lập lần đầu': 'First-time setup',
-  'Tạo tài khoản chủ quán. Tài khoản này quản lý bảng giá, thợ, tài khoản nhân viên và cài đặt.': 'Create the shop owner account. It manages prices, barbers, staff logins and settings.',
+  'Tạo tài khoản chủ quán. Tài khoản này quản lý thực đơn, sơ đồ bàn, tài khoản nhân viên và cài đặt.': 'Create the owner account. It manages the menu, table map, staff logins and settings.',
   'Mã khởi tạo': 'Setup code',
   'In trong nhật ký máy chủ hoặc file setup-token.txt': 'Printed in the server log or the setup-token.txt file',
   'Nhập lại mật khẩu': 'Repeat password',

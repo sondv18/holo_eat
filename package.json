@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "HOLO Eat - quản lý quán cắt tóc: xoay tua thợ, phiếu dịch vụ, tiền công, thu chi; chạy trên máy hoặc trên VPS",
+  "description": "HOLO Eat - quản lý quán ăn, nhà hàng: sơ đồ bàn, gọi món, bếp KDS, ra đồ, thanh toán; chạy trên máy hoặc trên VPS",
   "license": "GPL-3.0-or-later",
   "packageManager": "pnpm@10.34.10",
   "engines": {
