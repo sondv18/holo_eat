@@ -113,7 +113,7 @@ export default function Payment() {
             <span className="tabular-nums">{fmtVnd(subtotal)}</span>
           </div>
           <Field label={t('Giảm giá (đồng)')}>
-            <Input type="number" min={0} value={discount} disabled={!can('order.price')} onChange={(e) => setDiscount(Math.max(0, Number(e.target.value)))} />
+            <Input type="number" min={0} max={subtotal} value={discount} disabled={!can('order.price')} onChange={(e) => setDiscount(Math.min(subtotal, Math.max(0, Number(e.target.value) || 0)))} data-testid="pay-discount" />
           </Field>
           <Field label={t('Ghi chú hóa đơn')}>
             <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('không bắt buộc')} />

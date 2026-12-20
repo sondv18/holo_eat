@@ -27,8 +27,12 @@ const items = await api('GET', '/menu/items');
 await api('POST', '/orders/items', { sessionId: o.sessionId, clientKey: crypto.randomUUID(), items: [{ itemId: items[0].id, qty: 2 }] });
 const page = await ctx.newPage();
 page.on('pageerror', (e: Error) => errs.push('lỗi trang: ' + e.message));
-// màn thanh toán: chọn chuyển khoản → hiện VietQR
+// màn thanh toán: giảm giá không vượt tiền món; chọn chuyển khoản → hiện VietQR
 await page.goto(`${B}/pay/${o.sessionId}`);
+await page.locator('[data-testid="pay-discount"]').fill('99999999');
+const capped = Number(await page.locator('[data-testid="pay-discount"]').inputValue());
+if (capped !== (await api('GET', `/sessions/${o.sessionId}/bill`)).subtotal) errs.push('ô giảm giá cho nhập vượt tiền món: ' + capped);
+await page.locator('[data-testid="pay-discount"]').fill('0');
 await page.locator('select').first().selectOption('transfer');
 await page.getByRole('button', { name: 'Điền đủ' }).click();
 await page.locator('[data-testid="pay-vietqr"] img').waitFor({ timeout: 8000 }).catch(() => errs.push('màn thanh toán không hiện VietQR'));
