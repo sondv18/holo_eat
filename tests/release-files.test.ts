@@ -20,6 +20,9 @@ describe('file phát hành', () => {
     expect(m).toContain('name="EatHoloAI.Launcher"');
     expect(m).toContain(`version="${version}.0"`);
   });
+  it('bản dịch tiếng Anh không còn nghiệp vụ của khuôn (thợ cắt tóc, xoay tua)', () => {
+    expect(read('packages/shared/src/i18n/en.ts')).not.toMatch(/barber|salon|haircut|rotation board/i);
+  });
   it('file giấy phép bên thứ ba ghi tên HOLO Eat', () => {
     expect(read('THIRD_PARTY_LICENSES.txt').split(/\r?\n/)[0]).toMatch(/^HOLO Eat /);
   });
