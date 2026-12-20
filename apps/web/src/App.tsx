@@ -24,6 +24,8 @@ const Venue = lazy(() => import('./pages/Venue.tsx'));
 const Users = lazy(() => import('./pages/Users.tsx'));
 const Settings = lazy(() => import('./pages/Settings.tsx'));
 const Guide = lazy(() => import('./onboarding/components.tsx'));
+const PrintInvoice = lazy(() => import('./print/PrintReceipt.tsx').then((m) => ({ default: m.PrintInvoice })));
+const PrintBill = lazy(() => import('./print/PrintReceipt.tsx').then((m) => ({ default: m.PrintBill })));
 
 type Boot = 'loading' | 'setup' | 'login' | 'ready' | 'offline';
 
@@ -91,6 +93,17 @@ export function App() {
         <LoginPage onLogin={() => void load()} />
         <Toasts />
       </>
+    );
+
+  // Trang in (hóa đơn, phiếu tạm tính): không có khung menu, mở trong iframe ẩn (lib/print.ts)
+  if (location.pathname.startsWith('/print/'))
+    return (
+      <Suspense fallback={null}>
+        <Routes>
+          <Route path="/print/invoice/:id" element={<PrintInvoice />} />
+          <Route path="/print/bill/:sessionId" element={<PrintBill />} />
+        </Routes>
+      </Suspense>
     );
 
   // Vào phần mềm: phục vụ/thu ngân tới Sơ đồ bàn; bếp tới màn Bếp; còn lại Tổng quan

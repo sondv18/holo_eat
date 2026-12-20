@@ -3,13 +3,15 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Plus, Trash2 } from 'lucide-react';
-import type { BillDto, InvoiceDto } from '@eat/shared';
+import { Plus, Printer, Trash2 } from 'lucide-react';
+import { hasBankAccount, type BillDto, type InvoiceDto, type ShopDto } from '@eat/shared';
 import { api, errMsg } from '../lib/api.ts';
 import { newKey } from '../lib/live.ts';
 import { t } from '../lib/i18n.ts';
 import { fmtVnd } from '../lib/format.ts';
 import { toast, useApp } from '../lib/store.ts';
+import { printUrl } from '../lib/print.ts';
+import { useVietQr } from '../lib/vietqr.ts';
 import { Badge, Button, Card, Field, Input, Loading, PageHeader, Select } from '../components/ui.tsx';
 
 type Pay = { method: 'cash' | 'transfer' | 'card'; amount: number };
@@ -21,6 +23,7 @@ export default function Payment() {
   const nav = useNavigate();
   const can = useApp((s) => s.can);
   const q = useQuery({ queryKey: ['bill', sessionId], queryFn: () => api.get<BillDto>(`/sessions/${sessionId}/bill`), enabled: !!sessionId });
+  const shop = useQuery({ queryKey: ['shop'], queryFn: () => api.get<ShopDto>('/shop') });
   const [discount, setDiscount] = useState(0);
   const [note, setNote] = useState('');
   const [pays, setPays] = useState<Pay[]>([{ method: 'cash', amount: 0 }]);
@@ -30,10 +33,27 @@ export default function Payment() {
   const total = Math.max(0, subtotal - discount);
   const paid = pays.reduce((n, p) => n + (p.amount || 0), 0);
   const change = Math.max(0, paid - total);
+  // Phần trả bằng chuyển khoản: hiện mã VietQR đúng số tiền nếu quán đã khai báo tài khoản (Cài đặt > Quán)
+  const transferAmount = pays.filter((p) => p.method === 'transfer').reduce((n, p) => n + (p.amount || 0), 0);
+  const bankOk = hasBankAccount(shop.data?.bankBin, shop.data?.bankAccountNo);
+  const qr = useVietQr(shop.data?.bankBin, shop.data?.bankAccountNo, transferAmount, q.data?.code ?? '');
+  const [printing, setPrinting] = useState(false);
+  const print = async (path: string) => {
+    setPrinting(true);
+    await printUrl(path).finally(() => setPrinting(false));
+  };
+  // In tạm tính = khách đã gọi tính tiền: bàn chuyển Chờ thanh toán (nếu có quyền), rồi in phiếu
+  const printBill = async () => {
+    if (can('table.manage')) await api.post(`/sessions/${sessionId}/bill-request`, { requested: true }).catch(() => undefined);
+    await print(`/print/bill/${sessionId}`);
+  };
 
   const pay = useMutation({
     mutationFn: () => api.post<InvoiceDto>('/pay', { sessionId, clientKey: newKey(), discount, note, payments: pays.filter((p) => p.amount > 0) }),
-    onSuccess: (inv) => setDone(inv),
+    onSuccess: (inv) => {
+      setDone(inv);
+      if (shop.data?.autoPrint) void print(`/print/invoice/${inv.id}`);
+    },
     onError: (e) => toast(errMsg(e), 'error'),
   });
 
@@ -51,7 +71,10 @@ export default function Payment() {
             <Row label={t('Khách trả')} value={fmtVnd(done.paid)} />
             {done.change > 0 && <Row label={t('Tiền thừa')} value={fmtVnd(done.change)} bold />}
           </div>
-          <Button className="mt-4 w-full" onClick={() => nav('/map')}>{t('Về sơ đồ bàn')}</Button>
+          <Button className="mt-4 w-full" variant="outline" onClick={() => void print(`/print/invoice/${done.id}`)} loading={printing} data-print-action="invoice">
+            <Printer size={16} /> {t('In hóa đơn')}
+          </Button>
+          <Button className="mt-2 w-full" onClick={() => nav('/map')}>{t('Về sơ đồ bàn')}</Button>
         </Card>
       </div>
     );
@@ -66,6 +89,7 @@ export default function Payment() {
         title={t('Hóa đơn {code}', { code: b.code })}
         subtitle={b.tableNames.join(' + ')}
         back={<Button variant="ghost" size="sm" onClick={() => nav(`/order/${sessionId}`)}>← {t('Về đơn')}</Button>}
+        actions={<Button size="sm" variant="outline" onClick={() => void printBill()} loading={printing} disabled={b.subtotal <= 0} data-print-action="bill"><Printer size={16} /> {t('In tạm tính')}</Button>}
       />
       {!b.servedAll && <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-700">{t('Còn {n} suất chưa mang ra bàn. Vẫn có thể thanh toán nếu khách yêu cầu.', { n: b.pendingCount })}</div>}
       <Card title={t('Chi tiết')}>
@@ -117,6 +141,17 @@ export default function Payment() {
               </div>
             ))}
           </div>
+          {transferAmount > 0 &&
+            (bankOk ? (
+              <div className="flex flex-col items-center rounded-lg border border-slate-200 p-3 text-center text-sm" data-testid="pay-vietqr">
+                {qr ? <img src={qr} alt="VietQR" className="h-40 w-40" /> : <div className="h-40 w-40" />}
+                <div className="mt-1 text-slate-600">{t('Khách quét mã để chuyển khoản')}</div>
+                <div className="text-lg font-bold">{fmtVnd(transferAmount)}</div>
+                <div className="text-xs text-slate-500">{shop.data?.bankAccountName} · {shop.data?.bankAccountNo}</div>
+              </div>
+            ) : (
+              <div className="rounded-lg bg-slate-50 p-3 text-xs text-slate-500">{t('Khai báo tài khoản nhận chuyển khoản ở Cài đặt > Quán để hiện mã VietQR.')}</div>
+            ))}
           <div className="flex items-center justify-between text-sm">
             <span>{t('Khách trả')}</span>
             <span className="tabular-nums">{fmtVnd(paid)}</span>

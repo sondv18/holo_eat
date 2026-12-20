@@ -174,6 +174,5 @@ quán (chỉ đăng nhập).
 
 - Trạng thái lưu theo máy: đổi máy/trình duyệt thì hành trình hiện lại và mất chỗ dừng (không sửa server).
 - Chưa có tour "Có gì mới"; thêm khi phát hành bản sau (xem mục Thêm một tour).
-- Phần "In hóa đơn" trong Cài đặt chưa có trang in nên tour Cài đặt bỏ qua phần này.
 - Hai việc checklist về đơn / thanh toán suy từ số liệu hôm nay (chưa có API lịch sử đơn), xem ở trên.
 - Hướng dẫn dạng chữ (`docs/HUONG-DAN-NHANH.txt`) chỉ có tiếng Việt.

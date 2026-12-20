@@ -710,4 +710,12 @@ export const EN: Record<string, string> = {
   'Bỏ chờ thanh toán': 'Cancel bill request',
   'Bàn đang chờ thanh toán. Gọi thêm món thì bàn tự về đang phục vụ.': 'This table is waiting for payment. Ordering more dishes puts it back to being served.',
   'Bàn chưa gọi món nào để tính tiền': 'This table has not ordered anything to bill yet',
+
+  // In hóa đơn, VietQR
+  'In tạm tính': 'Print bill',
+  'Khách quét mã để chuyển khoản': 'Guest scans to pay by bank transfer',
+  'Khai báo tài khoản nhận chuyển khoản ở Cài đặt > Quán để hiện mã VietQR.': 'Set up the bank account in Settings > Shop to show a VietQR code.',
+  'HÓA ĐƠN THANH TOÁN': 'RECEIPT',
+  'PHIẾU TẠM TÍNH': 'BILL',
+  'Quét mã để chuyển khoản': 'Scan to pay by bank transfer',
 };

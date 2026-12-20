@@ -43,6 +43,13 @@ Hóa đơn (`invoices`) gộp các món `qty − void_qty > 0` thành dòng. `to
 Thu tiền nhiều hình thức (`invoice_payments`: cash/transfer/card). Thanh toán xong: phiên `closed`,
 mọi bàn của phiên `needs_cleaning = 1`. Mã `HDyyMMddNNNN`.
 
+In (máy in nhiệt 80 / 58 mm theo Cài đặt > In hóa đơn), mở trang `/print/...` trong iframe ẩn rồi `window.print()`:
+hóa đơn đã thanh toán (`/print/invoice/:id`, tự in sau khi thu nếu bật *Tự in hóa đơn*) và phiếu tạm tính
+(`/print/bill/:sessionId`, nút *In tạm tính* ở màn thanh toán; in tạm tính cũng chuyển bàn sang *Chờ thanh toán*).
+Phần chuyển khoản và phiếu tạm tính hiện mã **VietQR** (chuẩn EMVCo/NAPAS, tạo trên máy, `packages/shared/src/vietqr.ts`)
+đúng số tiền khi quán đã khai báo BIN ngân hàng + số tài khoản. Kiểm thử trên trình duyệt: `scripts/print-e2e.ts`
+(ghi dữ liệu, chỉ chạy trên máy chủ thử).
+
 ## 7. Dọn bàn
 Sau thanh toán bàn **Chờ dọn**; xác nhận dọn (`clean.confirm`) → `needs_cleaning = 0` → *Trống*.
 
