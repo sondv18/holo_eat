@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Các file đi kèm bản phát hành không còn sót tên / phiên bản của khuôn dựng (HOLO Salon).
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const root = path.resolve(import.meta.dirname, '..');
+const read = (f: string) => fs.readFileSync(path.join(root, f), 'utf8');
+const version = JSON.parse(read('package.json')).version as string;
+
+describe('file phát hành', () => {
+  it.each(['THIRD_PARTY_LICENSES.txt', 'launcher/app.manifest', 'launcher/build.ps1', 'deploy/.env.example', 'deploy/install.sh', 'docs/04-cai-dat-vps.md'])(
+    '%s không còn tên của khuôn (Salon)',
+    (f) => {
+      expect(read(f)).not.toMatch(/salon/i);
+    },
+  );
+  it('manifest của launcher mang tên HOLO Eat và đúng phiên bản', () => {
+    const m = read('launcher/app.manifest');
+    expect(m).toContain('name="EatHoloAI.Launcher"');
+    expect(m).toContain(`version="${version}.0"`);
+  });
+  it('file giấy phép bên thứ ba ghi tên HOLO Eat', () => {
+    expect(read('THIRD_PARTY_LICENSES.txt').split(/\r?\n/)[0]).toMatch(/^HOLO Eat /);
+  });
+});

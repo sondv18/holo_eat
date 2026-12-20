@@ -11,7 +11,10 @@ New-Item -ItemType Directory -Force $out | Out-Null
 $ver = (Get-Content (Join-Path $here '..\package.json') -Raw | ConvertFrom-Json).version
 $info = Join-Path $out 'AssemblyVersion.cs'
 Set-Content -Encoding utf8 $info "[assembly: System.Reflection.AssemblyVersion(`"$ver.0`")]`n[assembly: System.Reflection.AssemblyFileVersion(`"$ver.0`")]"
-& $csc /nologo /codepage:65001 /target:winexe /optimize+ /platform:anycpu "/out:$out\EatHoloAI.exe" "/win32icon:$here\assets\app.ico" "/win32manifest:$here\app.manifest" `
+# Manifest carries the same version (app.manifest in git is only the template)
+$manifest = Join-Path $out 'app.manifest'
+(Get-Content (Join-Path $here 'app.manifest') -Raw) -replace 'assemblyIdentity version="[0-9.]+"', "assemblyIdentity version=`"$ver.0`"" | Set-Content -Encoding utf8 $manifest
+& $csc /nologo /codepage:65001 /target:winexe /optimize+ /platform:anycpu "/out:$out\EatHoloAI.exe" "/win32icon:$here\assets\app.ico" "/win32manifest:$manifest" `
   /reference:System.Windows.Forms.dll /reference:System.Drawing.dll "$here\EatHoloAI.cs" "$info"
 if ($LASTEXITCODE -ne 0) { throw "csc failed ($LASTEXITCODE)" }
 Write-Host "OK: $out\EatHoloAI.exe"
