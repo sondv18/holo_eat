@@ -17,7 +17,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("HOLO Eat")]
 [assembly: AssemblyProduct("HOLO Eat")]
-[assembly: AssemblyDescription("Quan ly quan cat toc - GPL-3.0-or-later")]
+[assembly: AssemblyDescription("Quan ly quan an, nha hang - GPL-3.0-or-later")]
 [assembly: AssemblyCopyright("HOLO Eat contributors - GPL-3.0-or-later")]
 
 namespace EatHoloAI
