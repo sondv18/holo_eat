@@ -114,6 +114,38 @@ describe('lõi nghiệp vụ quán ăn', () => {
     expect(r.statusCode).toBe(422);
   });
 
+  it('khách gọi tính tiền: bàn Chờ thanh toán; bỏ yêu cầu hoặc gọi thêm thì về Đang phục vụ; thanh toán xong thì Chờ dọn', async () => {
+    const statusOf = async () => (await c.ok<TableMapDto>('GET', '/map')).areas[0]!.tables.find((t2) => t2.id === tableId)!.status;
+    const o = await openOrder();
+    // chưa gọi món thì không chuyển chờ thanh toán
+    expect((await c.req('POST', `/sessions/${o.sessionId}/bill-request`, { requested: true })).statusCode).toBe(422);
+    await c.ok('POST', '/orders/items', { sessionId: o.sessionId, clientKey: 'k1', items: [{ itemId: beerId, qty: 2, options: [] }] });
+    expect(await statusOf()).toBe('serving');
+
+    const req = await c.ok<OrderDto>('POST', `/sessions/${o.sessionId}/bill-request`, { requested: true });
+    expect(req.status).toBe('paying');
+    expect(await statusOf()).toBe('bill');
+    // gửi lại không lỗi (chống bấm trùng)
+    expect((await c.ok<OrderDto>('POST', `/sessions/${o.sessionId}/bill-request`, { requested: true })).status).toBe('paying');
+
+    // bỏ yêu cầu
+    expect((await c.ok<OrderDto>('POST', `/sessions/${o.sessionId}/bill-request`, { requested: false })).status).toBe('open');
+    expect(await statusOf()).toBe('serving');
+
+    // gọi thêm món khi đang chờ thanh toán: được gọi, bàn về đang phục vụ
+    await c.ok('POST', `/sessions/${o.sessionId}/bill-request`, { requested: true });
+    const more = await c.ok<OrderDto>('POST', '/orders/items', { sessionId: o.sessionId, clientKey: 'k2', items: [{ itemId: beerId, qty: 1, options: [] }] });
+    expect(more.status).toBe('open');
+    expect(more.rounds).toBe(2);
+    expect(await statusOf()).toBe('serving');
+
+    // thanh toán khi đang chờ thanh toán: phiên đóng, bàn chờ dọn
+    await c.ok('POST', `/sessions/${o.sessionId}/bill-request`, { requested: true });
+    await c.ok('POST', '/pay', { sessionId: o.sessionId, clientKey: 'p1', discount: 0, payments: [{ method: 'cash', amount: 60000 }] });
+    expect(await statusOf()).toBe('cleaning');
+    expect((await c.req('POST', `/sessions/${o.sessionId}/bill-request`, { requested: false })).statusCode).toBe(404);
+  });
+
   it('một bàn chỉ một phiên đang mở (BR-01)', async () => {
     await openOrder();
     const r = await c.req('POST', '/sessions', { tableId, guests: 2 });

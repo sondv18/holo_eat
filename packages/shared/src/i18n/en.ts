@@ -702,4 +702,12 @@ export const EN: Record<string, string> = {
 
   // Module Hướng dẫn (bản dịch nội dung tour ở apps/web/src/onboarding/i18n.en.ts)
   'Hướng dẫn': 'Guide',
+
+  // Chờ thanh toán
+  'Bàn chuyển sang chờ thanh toán': 'Table is now waiting for payment',
+  'Đã bỏ chờ thanh toán': 'No longer waiting for payment',
+  'Khách gọi tính tiền': 'Guest asks for the bill',
+  'Bỏ chờ thanh toán': 'Cancel bill request',
+  'Bàn đang chờ thanh toán. Gọi thêm món thì bàn tự về đang phục vụ.': 'This table is waiting for payment. Ordering more dishes puts it back to being served.',
+  'Bàn chưa gọi món nào để tính tiền': 'This table has not ordered anything to bill yet',
 };

@@ -101,8 +101,8 @@ const en: Record<string, string> = {
   'Sơ đồ bàn': 'Table map',
   'Xem bàn trống, đang phục vụ, chờ dọn; mở bàn, vào đơn, xác nhận dọn xong.': 'See free, occupied and to-clean tables; open a table, go to its order, confirm cleaning.',
   'Trạng thái bàn': 'Table status',
-  'Màu cho biết bàn trống, đang phục vụ, chờ dọn hay tạm khóa. Sơ đồ tự cập nhật khi nhân viên khác thao tác.':
-    'Colours show whether a table is free, being served, waiting to be cleaned or locked. The map updates itself when other staff make changes.',
+  'Màu cho biết bàn trống, đang phục vụ, chờ thanh toán (khách đã gọi tính tiền), chờ dọn hay tạm khóa. Sơ đồ tự cập nhật khi nhân viên khác thao tác.':
+    'Colours show whether a table is free, being served, waiting for payment (guests asked for the bill), waiting to be cleaned or locked. The map updates itself when other staff make changes.',
   'Các bàn': 'Tables',
   'Bàn đang phục vụ hiện tạm tính, số khách và số món còn chờ bếp. Bàn khách vừa trả tiền chuyển sang chờ dọn: dọn xong bấm "Đã dọn xong" để mở lại cho khách mới.':
     'Occupied tables show the running total, the number of guests and dishes still waiting on the kitchen. A table that has just paid turns to "to clean": once cleaned, click "Cleaned" to free it for new guests.',
@@ -121,6 +121,9 @@ const en: Record<string, string> = {
   'Món vừa chọn nằm ở "Đợt mới (chưa gửi)"; bấm "Gửi bếp" để bếp nhận. Mỗi đợt đánh số #1, #2... Món đã gọi hiện số suất xong và đã ra bàn; hủy món phải ghi lý do.':
     'Picked dishes wait in "New round (not sent)"; click "Send to kitchen" so the kitchen gets them. Rounds are numbered #1, #2... Ordered dishes show how many portions are done and served; cancelling a dish needs a reason.',
   'Chuyển bàn, ghép bàn': 'Move or merge tables',
+  'Khách gọi tính tiền': 'Guest asks for the bill',
+  'Bấm khi khách xin thanh toán: bàn hiện chờ thanh toán trên sơ đồ để thu ngân biết. Khách gọi thêm món thì bàn tự về đang phục vụ.':
+    'Click when guests ask for the bill: the table shows as waiting for payment on the map so the cashier knows. If they order more, the table goes back to being served.',
   'Khách đổi chỗ thì chuyển sang bàn trống; đoàn đông thì ghép thêm bàn trống vào cùng một đơn.':
     'When guests change seats, move them to a free table; for a large group, merge another free table into the same order.',
   // Tour: Bếp
@@ -143,8 +146,8 @@ const en: Record<string, string> = {
   'Thanh toán': 'Payment',
   'Tính tiền bàn, giảm giá, thu nhiều hình thức, tiền thừa; bàn chuyển sang chờ dọn.': 'Bill a table, apply discounts, take several payment methods, give change; the table turns to "to clean".',
   'Chọn bàn cần tính tiền': 'Pick the table to bill',
-  'Khách xin thanh toán: bấm vào bàn đang phục vụ để mở đơn. Hướng dẫn tự đi tiếp khi đơn mở ra.':
-    'When guests ask for the bill, click their table to open the order. The guide continues by itself when the order opens.',
+  'Khách xin thanh toán: bấm vào bàn để mở đơn (phục vụ có thể bấm "Khách gọi tính tiền" trước để bàn hiện chờ thanh toán). Hướng dẫn tự đi tiếp khi đơn mở ra.':
+    'When guests ask for the bill, click their table to open the order (waiters can click "Guest asks for the bill" first so the table shows as waiting for payment). The guide continues by itself when the order opens.',
   'Bấm Thanh toán': 'Click Payment',
   'Nút "Thanh toán" mở hóa đơn của bàn. Hướng dẫn tự đi tiếp khi hóa đơn hiện ra.': 'The "Payment" button opens the table\'s bill. The guide continues by itself when the bill appears.',
   'Giảm giá và tổng tiền': 'Discount and total',

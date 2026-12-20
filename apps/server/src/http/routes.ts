@@ -15,6 +15,7 @@ import {
   MenuItemInput,
   MergeTableInput,
   MoveSessionInput,
+  BillRequestInput,
   OpenSessionInput,
   PayInput,
   ServeInput,
@@ -177,6 +178,7 @@ export async function registerRoutes(app: FastifyInstance, ctx: AppContext): Pro
     return orders.getOrder(ctx, Id.parse(req.params).id);
   });
   app.post(`${P}/sessions/:id/move`, async (req) => venue.moveSession(ctx, actorOf(req), Id.parse(req.params).id, MoveSessionInput.parse(req.body).tableId));
+  app.post(`${P}/sessions/:id/bill-request`, async (req) => venue.setBillRequest(ctx, actorOf(req), Id.parse(req.params).id, BillRequestInput.parse(req.body).requested));
   app.post(`${P}/sessions/:id/merge`, async (req) => venue.mergeTable(ctx, actorOf(req), Id.parse(req.params).id, MergeTableInput.parse(req.body).tableId));
   app.post(`${P}/orders/items`, async (req) => orders.addItems(ctx, actorOf(req), AddItemsInput.parse(req.body)));
   app.put(`${P}/orders/items/:id`, async (req) => orders.editItem(ctx, actorOf(req), Id.parse(req.params).id, EditItemInput.parse(req.body)));

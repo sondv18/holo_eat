@@ -7,6 +7,9 @@ Tiền lưu **số nguyên đồng**. Thời gian lưu **mili-giây UTC**. "Ngà
   `locked` (tạm khóa), `needs_cleaning` (chờ dọn).
 - Trạng thái bàn suy ra: có phiên đang mở → *Đang phục vụ* (phiên `open`) / *Chờ thanh toán*
   (phiên `paying`); ngược lại `needs_cleaning` → *Chờ dọn*; `locked` → *Tạm khóa*; còn lại *Trống*.
+- *Chờ thanh toán*: khách gọi tính tiền (`POST /sessions/:id/bill-request {requested: true}`, quyền
+  `table.manage`, đơn phải có món) → phiên `paying`. Bỏ yêu cầu (`requested: false`) hoặc gọi thêm món → về `open`;
+  thanh toán xong → `closed` (bàn *Chờ dọn*). Mỗi lần đổi ghi nhật ký `session.bill_request` / `session.bill_cancel`.
 
 ## 2. Thực đơn
 - Nhóm món (`menu_categories`) và món (`menu_items`): giá, đơn vị, trạm chế biến (`station`:

@@ -132,6 +132,8 @@ export const AddItemsInput = z.object({
 export const EditItemInput = z.object({ qty: z.coerce.number().int().min(0).max(999).optional(), note: str(200).optional() });
 export const VoidItemInput = z.object({ qty, reason: str(200).default('') });
 export const MoveSessionInput = z.object({ tableId: str(64).min(1) }); // chuyển phiên sang bàn trống khác
+/** Khách gọi tính tiền (bàn chuyển Chờ thanh toán) hoặc bỏ yêu cầu (về Đang phục vụ). */
+export const BillRequestInput = z.object({ requested: z.boolean() });
 export const MergeTableInput = z.object({ tableId: str(64).min(1) }); // ghép thêm bàn vào phiên
 
 export type OrderItemStatus = 'void' | 'served' | 'ready' | 'cooking' | 'queued';

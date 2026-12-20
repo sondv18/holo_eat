@@ -215,6 +215,25 @@ export function mergeTable(ctx: AppContext, actor: Actor, sessionId: string, tab
   return getOrder(ctx, sessionId);
 }
 
+/**
+ * Khách gọi tính tiền: phiên `open` → `paying`, bàn hiện *Chờ thanh toán*; `requested: false` bỏ yêu cầu (về `open`).
+ * Gọi thêm món cũng tự bỏ yêu cầu (orders.addItems); thanh toán xong phiên `closed` (billing.pay).
+ */
+export function setBillRequest(ctx: AppContext, actor: Actor, sessionId: string, requested: boolean): OrderDto {
+  requirePerm(actor, 'table.manage');
+  ctx.db.tx(() => {
+    const s = ctx.db.get<Row>("SELECT * FROM dining_sessions WHERE id = ? AND status IN ('open','paying')", sessionId);
+    if (!s) throw notFound('Phiên phục vụ');
+    const next = requested ? 'paying' : 'open';
+    if (s.status === next) return;
+    if (requested && sessionSubtotal(ctx, sessionId) <= 0) throw badRequest('Bàn chưa gọi món nào để tính tiền');
+    ctx.db.run('UPDATE dining_sessions SET status = ?, updated_at = ? WHERE id = ?', next, ctx.now(), sessionId);
+    ctx.audit(actor, requested ? 'session.bill_request' : 'session.bill_cancel', 'session', sessionId, {});
+  });
+  ctx.notify('tables', 'orders');
+  return getOrder(ctx, sessionId);
+}
+
 /** Xác nhận dọn bàn xong: bàn trở về trạng thái trống (BR-11/BR-12). */
 export function cleanTable(ctx: AppContext, actor: Actor, tableId: string): TableDto {
   requirePerm(actor, 'clean.confirm');

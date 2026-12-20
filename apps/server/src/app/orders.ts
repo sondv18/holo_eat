@@ -47,8 +47,13 @@ export function addItems(ctx: AppContext, actor: Actor, i: z.infer<typeof AddIte
   ctx.db.tx(() => {
     // Đã xử lý đợt này rồi (gửi lại sau khi mất mạng): bỏ qua, không tạo trùng.
     if (ctx.db.get('SELECT 1 FROM order_rounds WHERE client_key = ?', i.clientKey)) return;
-    const s = requireSession(ctx, i.sessionId, ['open']);
+    const s = requireSession(ctx, i.sessionId, ['open', 'paying']);
     const now = ctx.now();
+    // Đang chờ thanh toán mà khách gọi thêm: bỏ yêu cầu tính tiền, bàn về Đang phục vụ.
+    if (s.status === 'paying') {
+      ctx.db.run("UPDATE dining_sessions SET status = 'open', updated_at = ? WHERE id = ?", now, s.id);
+      ctx.audit(actor, 'session.bill_cancel', 'session', s.id, { reason: 'Gọi thêm món' });
+    }
     const roundNo = (ctx.db.get<Row>('SELECT COALESCE(MAX(round_no), 0) AS n FROM order_rounds WHERE session_id = ?', s.id)!.n as number) + 1;
     const roundId = uuidv7();
     ctx.db.run('INSERT INTO order_rounds(id, session_id, round_no, client_key, created_by, created_at) VALUES (?,?,?,?,?,?)', roundId, s.id, roundNo, i.clientKey, actor.userId, now);

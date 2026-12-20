@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeftRight, Copy, CreditCard, Minus, Plus, Send } from 'lucide-react';
+import { ArrowLeftRight, Copy, CreditCard, Minus, Plus, ReceiptText, Send, Undo2 } from 'lucide-react';
 import type { CategoryDto, MenuItemDto, OrderDto, OrderItemStatus, SelectedOptionDto, TableMapDto } from '@eat/shared';
 import { api, errMsg } from '../lib/api.ts';
 import { newKey } from '../lib/live.ts';
@@ -66,6 +66,11 @@ export default function Order() {
     onSuccess: () => { refresh(); toast(t('Đã mang ra bàn')); },
     onError: (e) => toast(errMsg(e), 'error'),
   });
+  const billReq = useMutation({
+    mutationFn: (requested: boolean) => api.post(`/sessions/${sessionId}/bill-request`, { requested }),
+    onSuccess: (_, requested) => { refresh(); toast(requested ? t('Bàn chuyển sang chờ thanh toán') : t('Đã bỏ chờ thanh toán')); },
+    onError: (e) => toast(errMsg(e), 'error'),
+  });
   const moveMerge = useMutation({
     mutationFn: ({ kind, tableId }: { kind: 'move' | 'merge'; tableId: string }) => api.post(`/sessions/${sessionId}/${kind}`, { tableId }),
     onSuccess: () => { setMoveKind(null); refresh(); toast(t('Đã cập nhật bàn')); },
@@ -102,11 +107,18 @@ export default function Order() {
           <>
             {can('table.manage') && !closed && <Button size="sm" variant="outline" onClick={() => setMoveKind('move')} data-tour="order-move"><ArrowLeftRight size={16} /> {t('Chuyển bàn')}</Button>}
             {can('table.manage') && !closed && <Button size="sm" variant="outline" onClick={() => setMoveKind('merge')}><Copy size={16} /> {t('Ghép bàn')}</Button>}
+            {can('table.manage') && o.status === 'open' && (
+              <Button size="sm" variant="outline" onClick={() => billReq.mutate(true)} data-tour="order-bill" loading={billReq.isPending} disabled={o.subtotal <= 0}><ReceiptText size={16} /> {t('Khách gọi tính tiền')}</Button>
+            )}
+            {can('table.manage') && o.status === 'paying' && (
+              <Button size="sm" variant="outline" onClick={() => billReq.mutate(false)} data-tour="order-bill" loading={billReq.isPending}><Undo2 size={16} /> {t('Bỏ chờ thanh toán')}</Button>
+            )}
             {can('payment.process') && !closed && <Button size="sm" onClick={() => nav(`/pay/${sessionId}`)} disabled={o.subtotal <= 0} data-tour="order-pay"><CreditCard size={16} /> {t('Thanh toán')}</Button>}
           </>
         }
       />
       {closed && <div className="rounded-lg bg-slate-100 p-3 text-sm text-slate-600">{t('Phiên đã thanh toán và đóng.')}</div>}
+      {o.status === 'paying' && <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-700">{t('Bàn đang chờ thanh toán. Gọi thêm món thì bàn tự về đang phục vụ.')}</div>}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         {/* Chọn món */}
         <div className="space-y-3" data-tour="order-menu">
