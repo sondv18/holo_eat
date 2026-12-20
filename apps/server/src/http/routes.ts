@@ -39,6 +39,7 @@ import * as orders from '../app/orders.ts';
 import * as kitchen from '../app/kitchen.ts';
 import * as billing from '../app/billing.ts';
 import * as reports from '../app/reports.ts';
+import { requirePerm } from '../app/perm.ts';
 import { SESSION_COOKIE } from './app.ts';
 import { backupOptions, createBackup } from '../core/backup.ts';
 
@@ -149,7 +150,7 @@ export async function registerRoutes(app: FastifyInstance, ctx: AppContext): Pro
 
   // ---------- sơ đồ bàn
   app.get(`${P}/map`, async (req) => {
-    actorOf(req);
+    requirePerm(actorOf(req), 'table.view');
     return venue.tableMap(ctx);
   });
 
@@ -174,7 +175,7 @@ export async function registerRoutes(app: FastifyInstance, ctx: AppContext): Pro
     return venue.openSession(ctx, actorOf(req), i.tableId, i.guests);
   });
   app.get(`${P}/sessions/:id`, async (req) => {
-    actorOf(req);
+    requirePerm(actorOf(req), 'table.view');
     return orders.getOrder(ctx, Id.parse(req.params).id);
   });
   app.post(`${P}/sessions/:id/move`, async (req) => venue.moveSession(ctx, actorOf(req), Id.parse(req.params).id, MoveSessionInput.parse(req.body).tableId));
@@ -186,13 +187,13 @@ export async function registerRoutes(app: FastifyInstance, ctx: AppContext): Pro
 
   // ---------- bếp (KDS) & ra đồ
   app.get(`${P}/kitchen`, async (req) => {
-    actorOf(req);
+    requirePerm(actorOf(req), 'kitchen.view');
     const q = z.object({ station: z.string().max(20).optional() }).parse(req.query);
     return kitchen.kds(ctx, q.station);
   });
   app.post(`${P}/kitchen/done`, async (req) => kitchen.markDone(ctx, actorOf(req), MarkDoneInput.parse(req.body)));
   app.get(`${P}/serving`, async (req) => {
-    actorOf(req);
+    requirePerm(actorOf(req), 'serve.confirm');
     return kitchen.readyList(ctx);
   });
   app.post(`${P}/serving/serve`, async (req) => kitchen.serve(ctx, actorOf(req), ServeInput.parse(req.body)));

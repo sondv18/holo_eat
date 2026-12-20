@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import { BellRing, BookOpen, ChefHat, ExternalLink, GraduationCap, Grid2x2, LayoutDashboard, LayoutGrid, LifeBuoy, LogOut, Menu, Settings, UserCog, UtensilsCrossed, X } from 'lucide-react';
-import type { Permission } from '@eat/shared';
+import { PAGE_NEED, type Permission } from '@eat/shared';
 import { api, errMsg } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
 import { toast, useApp } from '../lib/store.ts';
@@ -22,13 +22,13 @@ export function Layout({ children }: { children: ReactNode }) {
 
   // Menu theo quyền của vai trò (docs/02-dac-ta.md mục Phân quyền)
   const all: { to: string; label: string; icon: ReactNode; end?: boolean; need?: Permission }[] = [
-    { to: '/map', label: t('Sơ đồ bàn'), icon: <LayoutGrid size={18} />, need: 'table.view' },
-    { to: '/kitchen', label: t('Bếp'), icon: <ChefHat size={18} />, need: 'kitchen.view' },
-    { to: '/serving', label: t('Ra đồ'), icon: <BellRing size={18} />, need: 'serve.confirm' },
-    { to: '/menu', label: t('Thực đơn'), icon: <BookOpen size={18} />, need: 'menu.manage' },
-    { to: '/venue', label: t('Khu vực & bàn'), icon: <Grid2x2 size={18} />, need: 'venue.manage' },
-    { to: '/dashboard', label: t('Tổng quan'), icon: <LayoutDashboard size={18} />, need: 'report.view' },
-    { to: '/users', label: t('Nhân viên'), icon: <UserCog size={18} />, need: 'users.manage' },
+    { to: '/map', label: t('Sơ đồ bàn'), icon: <LayoutGrid size={18} />, need: PAGE_NEED['/map'] },
+    { to: '/kitchen', label: t('Bếp'), icon: <ChefHat size={18} />, need: PAGE_NEED['/kitchen'] },
+    { to: '/serving', label: t('Ra đồ'), icon: <BellRing size={18} />, need: PAGE_NEED['/serving'] },
+    { to: '/menu', label: t('Thực đơn'), icon: <BookOpen size={18} />, need: PAGE_NEED['/menu'] },
+    { to: '/venue', label: t('Khu vực & bàn'), icon: <Grid2x2 size={18} />, need: PAGE_NEED['/venue'] },
+    { to: '/dashboard', label: t('Tổng quan'), icon: <LayoutDashboard size={18} />, need: PAGE_NEED['/dashboard'] },
+    { to: '/users', label: t('Nhân viên'), icon: <UserCog size={18} />, need: PAGE_NEED['/users'] },
     { to: '/settings', label: t('Cài đặt'), icon: <Settings size={18} /> },
     { to: '/guide', label: t('Hướng dẫn'), icon: <GraduationCap size={18} /> },
   ];

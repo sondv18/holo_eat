@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
-import type { MeDto } from '@eat/shared';
+import { pageNeed, type MeDto } from '@eat/shared';
 import { api, ApiError, setCsrf, setUnauthorizedHandler } from './lib/api.ts';
 import { useApp } from './lib/store.ts';
 import { t } from './lib/i18n.ts';
@@ -108,6 +108,11 @@ export function App() {
 
   // Vào phần mềm: phục vụ/thu ngân tới Sơ đồ bàn; bếp tới màn Bếp; còn lại Tổng quan
   const home = can('table.view') ? '/map' : can('kitchen.view') ? '/kitchen' : '/dashboard';
+  // Màn không đủ quyền (gõ thẳng địa chỉ, link cũ): về màn chính thay vì hiện màn trống / lỗi 403. Bảng quyền: PAGE_NEED
+  const gate = (path: string, el: ReactNode) => {
+    const need = pageNeed(path);
+    return !need || can(need) ? el : <Navigate to={home === path ? '/settings' : home} replace />;
+  };
   // Hướng dẫn / product tour (module độc lập, xem docs/onboarding.md)
   return (
     <OnboardingProvider>
@@ -116,15 +121,15 @@ export function App() {
         <Suspense fallback={<Loading />}>
           <Routes>
             <Route path="/" element={<Navigate to={home} replace />} />
-            <Route path="/map" element={<TableMap />} />
-            <Route path="/order/:sessionId" element={<Order />} />
-            <Route path="/kitchen" element={<Kitchen />} />
-            <Route path="/serving" element={<Serving />} />
-            <Route path="/pay/:sessionId" element={<Payment />} />
-            <Route path="/menu" element={<MenuPage />} />
-            <Route path="/venue" element={<Venue />} />
-            <Route path="/users" element={<Users />} />
-            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/map" element={gate('/map', <TableMap />)} />
+            <Route path="/order/:sessionId" element={gate('/order/', <Order />)} />
+            <Route path="/kitchen" element={gate('/kitchen', <Kitchen />)} />
+            <Route path="/serving" element={gate('/serving', <Serving />)} />
+            <Route path="/pay/:sessionId" element={gate('/pay/', <Payment />)} />
+            <Route path="/menu" element={gate('/menu', <MenuPage />)} />
+            <Route path="/venue" element={gate('/venue', <Venue />)} />
+            <Route path="/users" element={gate('/users', <Users />)} />
+            <Route path="/dashboard" element={gate('/dashboard', <Dashboard />)} />
             <Route path="/guide" element={<Guide />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="*" element={<Navigate to="/" replace />} />

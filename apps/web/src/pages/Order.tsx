@@ -120,7 +120,8 @@ export default function Order() {
       {closed && <div className="rounded-lg bg-slate-100 p-3 text-sm text-slate-600">{t('Phiên đã thanh toán và đóng.')}</div>}
       {o.status === 'paying' && <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-700">{t('Bàn đang chờ thanh toán. Gọi thêm món thì bàn tự về đang phục vụ.')}</div>}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-        {/* Chọn món */}
+        {/* Chọn món: chỉ người có quyền gọi món (người dọn bàn chỉ xem đơn) */}
+        {can('order.create') && (
         <div className="space-y-3" data-tour="order-menu">
           <div className="flex flex-wrap gap-2">
             <button onClick={() => setCat('')} className={`rounded-full px-3 py-1 text-sm ${!cat ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700'}`}>{t('Tất cả')}</button>
@@ -140,6 +141,7 @@ export default function Order() {
             {visibleItems.length === 0 && <div className="col-span-full"><Empty title={t('Không có món')} /></div>}
           </div>
         </div>
+        )}
 
         {/* Đơn hiện tại + giỏ gửi bếp */}
         <div className="space-y-4" data-tour="order-items">

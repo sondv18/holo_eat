@@ -65,6 +65,8 @@ Sau thanh toán bàn **Chờ dọn**; xác nhận dọn (`clean.confirm`) → `n
 
 Hủy món **đã chế biến** cần `order.void`; món còn chờ bếp chỉ cần `order.edit`. Giảm giá cần `order.price`.
 Máy chủ luôn kiểm quyền; giao diện chỉ ẩn/hiện cho gọn.
+Quyền mở từng màn nằm ở một bảng chung `PAGE_NEED` (`packages/shared/src/pages.ts`): menu, route web (gõ thẳng địa chỉ
+không đủ quyền thì về màn chính) và API chính của màn đó dùng cùng quyền; `tests/access.test.ts` đối chiếu từng vai trò.
 
 ## 9. Tình huống thực tế (mã BR — đã xử lý ở MVP)
 | Mã | Tình huống | Xử lý |
