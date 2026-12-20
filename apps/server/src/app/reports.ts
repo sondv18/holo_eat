@@ -1,23 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Báo cáo tổng quan trong ngày: doanh thu, lượt bàn, đơn đang mở, món chờ bếp, doanh thu theo giờ, món bán chạy.
-import type { DashboardDto } from '@eat/shared';
+import { dayStartMs, hourOf, type DashboardDto } from '@eat/shared';
 import type { Actor, AppContext } from '../core/context.ts';
 import type { Row } from '../db/database.ts';
 import { effectiveQty, pendingQty } from './common.ts';
 import { requirePerm } from './perm.ts';
-import { shopDay } from './shop.ts';
-
-/** Mốc nửa đêm (ms) của ngày làm việc, theo giờ máy chạy phần mềm (đủ dùng cho một quán). */
-function dayStartMs(day: string): number {
-  const [y, m, d] = day.split('-').map(Number);
-  return new Date(y!, (m ?? 1) - 1, d ?? 1).getTime();
-}
+import { getShop, shopDay } from './shop.ts';
 
 export function dashboard(ctx: AppContext, actor: Actor): DashboardDto {
   requirePerm(actor, 'report.view');
+  // Ngày, nửa đêm và giờ đều theo múi giờ của quán (máy chủ VPS / Docker thường chạy UTC)
+  const tz = getShop(ctx).timezone || undefined;
   const day = shopDay(ctx);
-  const start = dayStartMs(day);
-  const end = start + 86_400_000;
+  const start = dayStartMs(day, tz);
+  const end = dayStartMs(dayOfNext(day), tz);
 
   const invoices = ctx.db.all<Row>("SELECT id, total, paid_at FROM invoices WHERE status = 'paid' AND paid_at >= ? AND paid_at < ?", start, end);
   const revenueToday = invoices.reduce((n, r) => n + r.total, 0);
@@ -33,7 +29,7 @@ export function dashboard(ctx: AppContext, actor: Actor): DashboardDto {
   // doanh thu theo giờ
   const byHourMap = new Map<number, number>();
   for (const r of invoices) {
-    const h = new Date(r.paid_at).getHours();
+    const h = hourOf(r.paid_at, tz);
     byHourMap.set(h, (byHourMap.get(h) ?? 0) + r.total);
   }
   const byHour = [...byHourMap.entries()].sort((a, b) => a[0] - b[0]).map(([hour, revenue]) => ({ hour, revenue }));
@@ -64,4 +60,10 @@ export function dashboard(ctx: AppContext, actor: Actor): DashboardDto {
   }
 
   return { revenueToday, tableTurns, openSessions, pendingKitchen, byHour, topItems };
+}
+
+/** Ngày kế tiếp dạng yyyy-mm-dd. */
+function dayOfNext(day: string): string {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(Date.UTC(y!, (m ?? 1) - 1, (d ?? 1) + 1)).toISOString().slice(0, 10);
 }
