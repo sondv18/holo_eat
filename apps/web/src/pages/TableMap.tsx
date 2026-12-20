@@ -55,12 +55,14 @@ export default function TableMap() {
   return (
     <div className="space-y-5">
       <PageHeader title={t('Sơ đồ bàn')} subtitle={<Legend />} />
+      {/* Khung data-tour luôn có, kể cả lúc đang tải: hướng dẫn dò bước lúc vào màn, không bỏ nhầm bước "Các bàn" */}
+      <div data-tour="map-tables">
       {!q.data ? (
         <Loading />
       ) : q.data.areas.length === 0 ? (
         <Empty title={t('Chưa có khu vực/bàn')}>{t('Vào Khu vực & bàn để khai báo.')}</Empty>
       ) : (
-        <div className="space-y-5" data-tour="map-tables">
+        <div className="space-y-5">
         {q.data.areas.length > 1 && (
           <Tabs
             value={q.data.areas.some((a) => a.id === area) ? area : 'all'}
@@ -102,6 +104,7 @@ export default function TableMap() {
         ))}
         </div>
       )}
+      </div>
       {opening && (
         <Modal open onClose={() => setOpening(null)} title={t('Mở bàn {name}', { name: opening.name })}
           footer={<><Button variant="ghost" onClick={() => setOpening(null)}>{t('Hủy')}</Button><Button onClick={() => open.mutate(opening.id)} loading={open.isPending}>{t('Mở bàn & gọi món')}</Button></>}>

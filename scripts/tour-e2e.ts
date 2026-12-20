@@ -15,7 +15,7 @@
 //   node scripts/tour-e2e.ts
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium, type Browser, type BrowserContext, type Page } from 'playwright-core';
+import { chromium, type Browser, type BrowserContext, type Page, type Route } from 'playwright-core';
 import { FULL_JOURNEY, TOURS } from '../apps/web/src/onboarding/tours/index.ts';
 import { journeySegments, stepsForDevice, visibleTours } from '../apps/web/src/onboarding/registry.ts';
 
@@ -192,6 +192,7 @@ const isNextScreen = (t: string) => /^(Tiếp|Next): .+ →$/.test(t);
 async function driveJourney(page: Page, label: string, tag: string, expected: string[], total = expected.length): Promise<string[]> {
   const visited: string[] = [];
   let shot = 0;
+  const totals = new Map<string, string>();
   for (let n = 0; n < 80; n++) {
     const p = await readPop(page);
     if (!p) {
@@ -208,6 +209,12 @@ async function driveJourney(page: Page, label: string, tag: string, expected: st
     }
     const m = /(?:Bước|Step) (\d+)\/(\d+)/.exec(p.progress);
     if (m && Number(m[1]) > Number(m[2])) errors.push(`[${label}] ${tag}: bộ đếm sai "${p.progress}"`);
+    // tổng số bước của một màn không được đổi giữa chừng (vd. khi mở bàn / bản ghi)
+    if (m) {
+      const first = totals.get(p.tour);
+      if (first === undefined) totals.set(p.tour, m[2]!);
+      else if (first !== m[2]) errors.push(`[${label}] ${tag}: tổng bước màn ${p.tour} đổi ${first} → ${m[2]} ("${p.progress}")`);
+    }
     if (isDone(p.next)) {
       await page.locator('.driver-popover-next-btn').click();
       break;
@@ -270,7 +277,14 @@ async function runJourney(page: Page, label: string, viewer: { role: string; per
 
   // 3) ❓ ở màn giữa > "Từ màn này đến hết"
   const mid = segs[Math.min(ids.length - 1, Math.max(1, Math.floor(ids.length / 2)))]!;
-  await page.goto(BASE + (await realRoute(page, mid.routes?.[0] ?? '/')));
+  const midRoute = await realRoute(page, mid.routes?.[0] ?? '/');
+  // Dữ liệu màn tải chậm (máy yếu, mạng LAN): bước tùy chọn chưa vẽ lúc bấm ❓ không được làm lệch bộ đếm / nút "Xong"
+  const slow = async (route: Route) => {
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.continue().catch(() => undefined);
+  };
+  await page.route(/\/api\/v1\/(map|users)(\?|$)/, slow);
+  await page.goto(BASE + midRoute);
   const help = page.locator('[data-tour="onb-help"]:visible').first();
   await help.waitFor({ state: 'visible', timeout: 8000 }).catch(() => errors.push(`[${label}] không thấy nút ❓ trên ${mid.routes?.[0]}`));
   await help.click();
@@ -281,6 +295,7 @@ async function runJourney(page: Page, label: string, viewer: { role: string; per
     await fromHere.click();
     await driveJourney(page, label, `tu-man-${mid.id}`, ids.slice(ids.indexOf(mid.id)), ids.length);
   }
+  await page.unroute(/\/api\/v1\/(map|users)(\?|$)/, slow);
 }
 
 /** Tour Gọi món / Thanh toán: bấm vào bàn đang phục vụ thì hướng dẫn tự đi tiếp vào màn của bàn đó. */

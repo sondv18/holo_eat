@@ -33,12 +33,14 @@ export default function Users() {
   return (
     <div>
       <PageHeader title={t('Nhân viên')} actions={<Button onClick={() => setForm(empty())} data-tour="users-add"><Plus size={16} /> {t('Thêm tài khoản')}</Button>} />
+      {/* Khung data-tour luôn có, kể cả lúc đang tải (xem TableMap) */}
+      <div data-tour="users-list">
       {!q.data ? (
         <Loading />
       ) : q.data.length === 0 ? (
         <Empty title={t('Chưa có tài khoản nào')} />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white" data-tour="users-list">
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-slate-500">
               <tr>
@@ -67,6 +69,7 @@ export default function Users() {
           </table>
         </div>
       )}
+      </div>
       {form && (
         <Modal
           open
