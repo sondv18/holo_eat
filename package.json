@@ -1,6 +1,6 @@
 {
   "name": "holo-eat",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "HOLO Eat - quản lý quán ăn, nhà hàng: sơ đồ bàn, gọi món, bếp KDS, ra đồ, thanh toán; chạy trên máy hoặc trên VPS",
