@@ -102,7 +102,7 @@ export function pay(ctx: AppContext, actor: Actor, i: z.infer<typeof PayInput>):
     if (i.discount > subtotal) throw badRequest('Giảm giá vượt quá tiền món');
     const total = subtotal - i.discount;
     const paid = i.payments.reduce((n, p) => n + p.amount, 0);
-    if (paid < total) throw badRequest(`Khách trả thiếu ${total - paid}đ`);
+    if (paid < total) throw badRequest(`Khách trả thiếu ${new Intl.NumberFormat('vi-VN').format(total - paid)} ₫`);
     const day = shopDay(ctx);
     const now = ctx.now();
     invoiceId = uuidv7();
