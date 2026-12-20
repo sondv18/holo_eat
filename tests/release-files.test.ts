@@ -23,6 +23,9 @@ describe('file phát hành', () => {
   it('bản dịch tiếng Anh không còn nghiệp vụ của khuôn (thợ cắt tóc, xoay tua)', () => {
     expect(read('packages/shared/src/i18n/en.ts')).not.toMatch(/barber|salon|haircut|rotation board/i);
   });
+  it.each(['installer/EatHoloAI.nsi', 'deploy/.env.example', 'docs/04-cai-dat-vps.md'])('%s không còn ví dụ phiên bản của khuôn (0.x)', (f) => {
+    expect(read(f)).not.toMatch(/\b0\.[1-9]\d*(\.\d+)?\b/);
+  });
   it('file giấy phép bên thứ ba ghi tên HOLO Eat', () => {
     expect(read('THIRD_PARTY_LICENSES.txt').split(/\r?\n/)[0]).toMatch(/^HOLO Eat /);
   });
