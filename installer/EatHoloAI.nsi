@@ -1,6 +1,6 @@
 ﻿; SPDX-License-Identifier: GPL-3.0-or-later
 ; Bộ cài HOLO Eat - cài theo người dùng (không cần quyền Administrator)
-; Build: makensis /DVERSION=1.0.7 /DSRCDIR=..\release\EatHoloAI /DOUTFILE=..\release\EatHoloAI-1.0.7-Setup.exe EatHoloAI.nsi
+; Build: makensis /DVERSION=1.0.8 /DSRCDIR=..\release\EatHoloAI /DOUTFILE=..\release\EatHoloAI-1.0.8-Setup.exe EatHoloAI.nsi
 Unicode true
 ManifestDPIAware true
 RequestExecutionLevel user
